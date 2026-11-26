@@ -181,13 +181,13 @@
     if (!r) { el.innerHTML = ''; return; }
     var p = r.plan;
     var peers = R.live.filter(function (l) { return l.ratio != null && (l.category || 'Uncategorised') === r.category; }).slice(0, 6);
-    el.innerHTML = '<div class="ph"><div><h2>' + esc(r.name) + (r.watchlist ? ' <span class="wl">WATCH</span>' : '') + '</h2><p>#' + r.rank + ' of ' + R.rows.length + ' &middot; ' +
+    el.innerHTML = '<div class="ph"><div><h2>' + esc(r.name) + (r.watchlist ? ' <span class="wl">WATCH</span>' : ' <span class="ol" title="Not on the house watchlist; ranked by the same rules">off list</span>') + '</h2><p>#' + r.rank + ' of ' + R.rows.length + ' &middot; ' +
       esc(r.category) + ' &middot; ' + r.chains.slice(0, 6).map(chain).join('') + (r.chains.length > 6 ? ' +' + (r.chains.length - 6) : '') + ' &middot; DefiLlama records no token</p></div><button class="x" id="close" aria-label="Close">&times;</button></div>' +
       '<div class="big"><span class="v">' + money(r.implied_value_usd) + '</span><span class="k">implied value &middot; pool ' + money(r.implied_pool_usd) + ' at ' + Math.round(R.pool_share * 100) + '%</span></div>' +
-      '<div class="eq"><div class="f"><div class="k">TVL</div><div class="v">' + money(r.tvl_usd) + '</div><div class="s">snapshot ' + esc(R.as_of) + '</div></div>' +
+      '<div class="eq"><div class="f"><div class="k">TVL</div><div class="v">' + money(r.tvl_usd) + '</div><div class="s nw">' + esc(R.as_of) + '</div></div>' +
       '<div class="f"><div class="k">Category</div><div class="v">' + x2(r.multiple) + '</div><div class="s">' + (r.calib_n ? r.calib_n + ' trading peer' + (r.calib_n > 1 ? 's' : '') : 'all-token median') + '</div></div>' +
       '<div class="f"><div class="k">Growth</div><div class="v">' + x2(r.growth_factor) + '</div><div class="s">7d ' + (r.change_7d == null ? 'not recorded' : (r.change_7d > 0 ? '+' : '') + r.change_7d.toFixed(1) + '%') + '</div></div>' +
-      '<div class="f"><div class="k">Age</div><div class="v">' + x2(r.age_factor) + '</div><div class="s">' + (r.months_no_token == null ? 'no listing date' : Math.round(r.months_no_token) + ' mo, since ' + esc(r.listed_at)) + '</div></div></div>' +
+      '<div class="f"><div class="k">Age</div><div class="v">' + x2(r.age_factor) + '</div><div class="s">' + (r.months_no_token == null ? 'no listing date' : Math.round(r.months_no_token) + ' mo since <span class="nw">' + esc(r.listed_at) + '</span>') + '</div></div></div>' +
       '<h3>Farm plan on ' + esc(p.chain) + '</h3>' +
       '<div class="sum"><div><div class="k">Deposit</div><div class="v">' + money(p.deposit) + '</div></div><div><div class="k">Cost in + out</div><div class="v">' + money(p.round_trip) +
       '</div></div><div><div class="k">Setup time</div><div class="v">' + p.minutes + ' min</div></div><div><div class="k">Hold</div><div class="v">' + p.hold_days + ' days</div></div></div>' +
@@ -202,7 +202,7 @@
     var wl = R.rows.filter(function (r) { return r.watchlist; }).length;
     function card(k, v, s, lime) { return '<div class="tc kpi"><div class="in"><div class="k">' + k + '</div><div class="v' + (lime ? ' lime' : '') + '">' + v + '</div><div class="s">' + s + '</div></div></div>'; }
     document.getElementById('kpis').innerHTML =
-      card('Ranked', R.rows.length, wl + '/' + R.watch_size + ' watchlist covered') +
+      card('Ranked', R.rows.length, wl + '/' + R.watch_size + ' watchlist') +
       card('Top value', money(top.implied_value_usd), esc(top.name), 1) +
       card('Pools', money(pool), Math.round(R.pool_share * 100) + '% of each value') +
       card('Calibration', x2(R.calib._global.multiple), R.calib._global.n + ' tokens, mcap/TVL');
