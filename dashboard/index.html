@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar - protocols that record no token, ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header class="top">
+  <div class="island" id="island"><span class="sweep" aria-hidden="true"></span><b>Token Radar</b><span id="isl-meta"></span></div>
+</header>
+<main id="app" class="wrap" aria-busy="true">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Pre-token radar</p>
+      <h1>Protocols that record no token, <span class="grad">ranked by what they would be worth</span></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+  <nav class="tabs" id="tabs" role="tablist">
+    <span class="tab-pill" id="tab-pill" aria-hidden="true"></span>
+    <button role="tab" data-tab="board">Pre-token board</button>
+    <button role="tab" data-tab="live">Token trades</button>
+    <button role="tab" data-tab="model">Value model</button>
+  </nav>
+  <section id="view"></section>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" aria-label="Protocol detail" hidden></aside>
+<script src="../data.js"></script>
+<script src="app-model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
