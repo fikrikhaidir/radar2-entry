@@ -1,5 +1,8 @@
-/* Token Radar: hand-written, offline. Cult-UI-style texture cards, pill tabs and textured buttons
+/* Fonts: Geist and Geist Mono from Google Fonts (SIL OFL 1.1), latin subset, self-hosted so the page needs no network.
+   Token Radar: hand-written, offline. Cult-UI-style texture cards, pill tabs and textured buttons
    on a zinc ground; lime marks the pre-token signal, amber marks tokens that already trade. */
+@font-face { font-family: "Geist"; font-weight: 100 900; font-display: swap; src: url(geist-latin.woff2) format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 100 900; font-display: swap; src: url(geist-mono-latin.woff2) format("woff2"); }
 :root {
   --bg: #08080a; --bg-2: #0e0e11; --card: #131316; --card-2: #18181c; --card-3: #202025;
   --line: rgba(255, 255, 255, .065); --line-2: rgba(255, 255, 255, .11); --shade: rgba(0, 0, 0, .55);
@@ -8,8 +11,8 @@
   --amber: #f6b94a; --amber-soft: rgba(246, 185, 74, .12); --up: #7ee2a8; --down: #f7868f;
   --r-lg: 22px; --r-md: 14px; --r-sm: 10px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
-  --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
+  --sans: "Geist", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
