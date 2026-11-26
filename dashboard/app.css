@@ -38,12 +38,13 @@ button, input, select { font: inherit; color: inherit; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* Hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s6); align-items: end; padding: var(--s2) 0 var(--s4); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6); align-items: end; padding: var(--s2) 0 var(--s4); }
 .eyebrow { margin: 0 0 var(--s2); font: 600 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lime); }
-h1 { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.025em; font-weight: 650; max-width: 25ch; }
+h1 { margin: 0; font-size: 26px; line-height: 1.1; letter-spacing: -.025em; font-weight: 650; max-width: 25ch; }
 .grad { background: linear-gradient(92deg, #fff 0%, #d9f99d 45%, var(--lime-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lede { margin: var(--s3) 0 0; color: var(--mute); max-width: 62ch; }
+.lede { margin: var(--s2) 0 0; font-size: 13px; color: var(--mute); max-width: 62ch; }
 .lede b { color: var(--ink-2); font-weight: 600; }
+.kpis, .kpi { min-width: 0; }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
 
 /* Texture card: an outer hairline, an inner lit edge and a soft top gradient */
@@ -51,9 +52,9 @@ h1 { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.025em; font
   box-shadow: 0 0 0 1px #000, 0 18px 40px -18px var(--shade); }
 .tc > .in { height: 100%; border-radius: calc(var(--r-lg) - 1px); background: linear-gradient(180deg, var(--card-2), var(--card) 55%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
-.kpi .in { padding: var(--s3) var(--s4); }
+.kpi .in { padding: 10px var(--s3); }
 .kpi .k { font-size: 11.5px; color: var(--mute); }
-.kpi .v { margin-top: 6px; font: 600 21px/1.1 var(--mono); letter-spacing: -.03em; }
+.kpi .v { margin-top: 4px; font: 600 19px/1.1 var(--mono); letter-spacing: -.03em; }
 .kpi .v.lime { color: var(--lime); }
 .kpi .s { margin-top: 4px; font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -84,9 +85,9 @@ select.field { padding-right: 28px; appearance: none; cursor: pointer;
 
 /* Tables */
 .tbl .in { overflow: hidden; }
-.scroll { max-height: calc(100vh - 150px); overflow: auto; }
+.scroll { max-height: calc(100vh - 120px); overflow: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 9px 12px; text-align: left; white-space: nowrap; }
+th, td { padding: 8px 11px; text-align: left; white-space: nowrap; }
 th { position: sticky; top: 0; z-index: 1; background: #16161a; font: 600 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase;
   color: var(--mute); border-bottom: 1px solid var(--line-2); }
 th[data-k] { cursor: pointer; user-select: none; }
@@ -100,11 +101,13 @@ tbody tr.sel { background: var(--lime-soft); }
 td { color: var(--ink-2); }
 .rk { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 7px; font: 600 11.5px var(--mono);
   background: var(--card-3); color: var(--ink-2); border: 1px solid var(--line); }
-tr:nth-child(-n+3) .rk { background: var(--lime-soft); color: var(--lime); border-color: rgba(198, 243, 94, .25); }
+tr .rk.top { background: var(--lime-soft); color: var(--lime); border-color: rgba(198, 243, 94, .25); }
 .nm { color: var(--ink); font-weight: 600; }
 .wl { margin-left: 6px; padding: 1px 6px; border-radius: 6px; font: 600 10px/16px var(--mono); color: var(--lime); background: var(--lime-soft); }
 .cat { color: var(--mute); font-size: 12.5px; }
-.chn { display: inline-block; margin-right: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; background: var(--card-3); color: var(--ink-2); }
+.chn { display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; padding: 2px 8px 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+  color: hsl(var(--h) 85% 80%); background: hsl(var(--h) 60% 50% / .13); border: 1px solid hsl(var(--h) 60% 60% / .25); }
+.chn::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--h) 85% 65%); }
 .more { color: var(--dim); font-size: 11.5px; }
 .up { color: var(--up); } .down { color: var(--down); } .na { color: var(--dim); }
 .ivc { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }

@@ -17,8 +17,17 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function pct(x) { return x == null ? '<span class="na">n/a</span>' : '<span class="' + (x >= 0 ? 'up' : 'down') + '">' + (x > 0 ? '+' : '') + x.toFixed(1) + '%</span>'; }
+  function pct(x) { return x == null ? '<span class="na">n/a</span>' : '<span class="' + (x >= 0 ? 'up' : 'down') + '">' + (x > 0 ? '+' : '') + x.toFixed(Math.abs(x) < 1 ? 2 : 1) + '%</span>'; }
   function months(m) { return m == null ? '<span class="na">not recorded</span>' : m < 1 ? '&lt;1 mo' : Math.round(m) + ' mo'; }
+  // Chain colour: a fixed hue for the well-known chains, a stable hash of the name for the rest.
+  var HUES = { Ethereum: 228, Solana: 160, Base: 215, Binance: 48, Tron: 355, Arbitrum: 200, Optimism: 350, Polygon: 268,
+    Avalanche: 4, Bitcoin: 32, Sui: 195, Ink: 280, Monad: 255, Hyperliquid: 170, Plasma: 150, Sonic: 25, Stellar: 205, Algorand: 120 };
+  function chainHue(name) {
+    if (HUES[name] != null) return HUES[name];
+    for (var i = 0, h = 7; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    return h;
+  }
+  function chain(name) { return '<span class="chn" style="--h:' + chainHue(name) + '">' + esc(name) + '</span>'; }
   function x2(v) { return '×' + v.toFixed(2); }
 
   function readHash() {
@@ -36,21 +45,22 @@
 
   // Board columns: key, label, sort value, cell, right-aligned
   var COLS = [
-    ['rank', '#', function (r) { return r.rank; }, function (r) { return '<span class="rk">' + r.rank + '</span>'; }],
+    ['rank', '#', function (r) { return r.rank; }, function (r) { return '<span class="rk' + (r.rank <= 3 ? ' top' : '') + '">' + r.rank + '</span>'; }],
     ['name', 'Protocol', function (r) { return r.name.toLowerCase(); }, function (r) {
       return '<span class="nm">' + esc(r.name) + '</span>' + (r.watchlist ? '<span class="wl">WATCH</span>' : '') +
         '<div class="cat">' + esc(r.category) + '</div>'; }],
     ['chain', 'Chains', function (r) { return r.chains.length; }, function (r) {
-      return r.chains.slice(0, 2).map(function (c) { return '<span class="chn">' + esc(c) + '</span>'; }).join('') +
+      return r.chains.slice(0, 2).map(chain).join('') +
         (r.chains.length > 2 ? '<span class="more">+' + (r.chains.length - 2) + '</span>' : ''); }],
     ['tvl', 'TVL', function (r) { return r.tvl_usd; }, function (r) { return '<span class="num">' + money(r.tvl_usd) + '</span>'; }, 1],
     ['growth', '7d TVL', function (r) { return r.change_7d == null ? -1e9 : r.change_7d; }, function (r) { return '<span class="num">' + pct(r.change_7d) + '</span>'; }, 1],
     ['age', 'No token for', function (r) { return r.months_no_token == null ? -1 : r.months_no_token; }, function (r) { return '<span class="num">' + months(r.months_no_token) + '</span>'; }, 1],
-    ['mult', 'Multiple', function (r) { return r.multiple * r.growth_factor * r.age_factor; }, function (r) {
-      return '<span class="num" title="category x growth x age">' + x2(r.multiple * r.growth_factor * r.age_factor) + '</span>'; }, 1],
+    ['mult', 'Value/TVL', function (r) { return r.multiple * r.growth_factor * r.age_factor; }, function (r) {
+      return '<span class="num" title="category multiple x growth x age">' + x2(r.multiple * r.growth_factor * r.age_factor) + '</span>'; }, 1],
     ['iv', 'Implied value', function (r) { return r.implied_value_usd; }, function (r) {
       return '<div class="ivc"><div class="bar-t"><div class="bar-f" style="width:' + bar(r.implied_value_usd) + '%"></div></div><span class="num">' + money(r.implied_value_usd) + '</span></div>'; }, 1],
-    ['perk', 'Per $1k', function (r) { return r.plan.per_1k; }, function (r) { return '<span class="num">' + money(r.plan.per_1k) + '</span>'; }, 1]
+    ['perk', 'Pool/$1k TVL', function (r) { return r.plan.per_1k; }, function (r) { return '<span class="num">' + money(r.plan.per_1k) + '</span>'; }, 1],
+    ['farm', 'Farm: cost · hold', function (r) { return r.plan.round_trip; }, function (r) { return '<span class="num">' + money(r.plan.round_trip) + ' · ' + r.plan.hold_days + 'd</span>'; }, 1]
   ];
   var lnMax = Math.log(R.rows[0].implied_value_usd), lnMin = Math.log(R.rows[R.rows.length - 1].implied_value_usd);
   function bar(v) { return Math.max(4, Math.round(100 * (Math.log(v) - lnMin) / (lnMax - lnMin || 1))); }
@@ -60,7 +70,7 @@
     var rows = R.rows.filter(function (r) {
       return (!q || r.name.toLowerCase().indexOf(q) >= 0 || r.slug.indexOf(q) >= 0) &&
         (!st.cat || r.category === st.cat) && (!st.chain || r.chains.indexOf(st.chain) >= 0) &&
-        (!st.watch || r.watchlist) && (!st.grow || r.change_7d > 0) &&
+        (!st.watch || r.watchlist) && (!st.grow || r.change_7d >= 0.5) &&
         (!st.fresh || (r.months_no_token != null && r.months_no_token < 12));
     });
     var col = COLS.filter(function (c) { return c[0] === st.sort; })[0] || COLS[7];
@@ -100,11 +110,11 @@
       '<input class="field" id="q" type="search" placeholder="Search protocols" value="' + esc(st.q) + '">' +
       '<select class="field" id="cat">' + options(CATS, st.cat, 'All categories') + '</select>' +
       '<select class="field" id="chain">' + options(CHAINS, st.chain, 'All chains') + '</select>' +
-      chip('watch', 'Watchlist ' + R.watch_size) + chip('grow', 'TVL up 7d') + chip('fresh', 'No token &lt; 12 mo') +
+      chip('watch', 'Watchlist ' + R.watch_size) + chip('grow', 'TVL +0.5% in 7d') + chip('fresh', 'No token &lt; 12 mo') +
       (rows.length < R.rows.length ? '<button class="chip" id="reset">Reset</button>' : '') +
       '<span class="count">Showing <b>' + rows.length + '</b> of ' + R.rows.length + ' ranked &middot; sort by any column</span></div>' +
       '<div class="tc tbl"><div class="in"><div class="scroll"><table><thead><tr>' + head + '</tr></thead><tbody>' +
-      (body || '<tr><td colspan="9" class="empty">No protocol matches these filters.</td></tr>') + '</tbody></table></div></div></div>';
+      (body || '<tr><td colspan="10" class="empty">No protocol matches these filters.</td></tr>') + '</tbody></table></div></div></div>';
   }
 
   function liveView() {
@@ -172,7 +182,7 @@
     var p = r.plan;
     var peers = R.live.filter(function (l) { return l.ratio != null && (l.category || 'Uncategorised') === r.category; }).slice(0, 6);
     el.innerHTML = '<div class="ph"><div><h2>' + esc(r.name) + (r.watchlist ? ' <span class="wl">WATCH</span>' : '') + '</h2><p>#' + r.rank + ' of ' + R.rows.length + ' &middot; ' +
-      esc(r.category) + ' &middot; ' + r.chains.map(esc).join(', ') + ' &middot; DefiLlama records no token</p></div><button class="x" id="close" aria-label="Close">&times;</button></div>' +
+      esc(r.category) + ' &middot; ' + r.chains.slice(0, 6).map(chain).join('') + (r.chains.length > 6 ? ' +' + (r.chains.length - 6) : '') + ' &middot; DefiLlama records no token</p></div><button class="x" id="close" aria-label="Close">&times;</button></div>' +
       '<div class="big"><span class="v">' + money(r.implied_value_usd) + '</span><span class="k">implied value &middot; pool ' + money(r.implied_pool_usd) + ' at ' + Math.round(R.pool_share * 100) + '%</span></div>' +
       '<div class="eq"><div class="f"><div class="k">TVL</div><div class="v">' + money(r.tvl_usd) + '</div><div class="s">snapshot ' + esc(R.as_of) + '</div></div>' +
       '<div class="f"><div class="k">Category</div><div class="v">' + x2(r.multiple) + '</div><div class="s">' + (r.calib_n ? r.calib_n + ' trading peer' + (r.calib_n > 1 ? 's' : '') : 'all-token median') + '</div></div>' +
@@ -182,7 +192,7 @@
       '<div class="sum"><div><div class="k">Deposit</div><div class="v">' + money(p.deposit) + '</div></div><div><div class="k">Cost in + out</div><div class="v">' + money(p.round_trip) +
       '</div></div><div><div class="k">Setup time</div><div class="v">' + p.minutes + ' min</div></div><div><div class="k">Hold</div><div class="v">' + p.hold_days + ' days</div></div></div>' +
       '<ol class="plan">' + r.farm_steps.map(function (s) { return '<li>' + esc(s).replace(/^([^:]+:)/, '<b>$1</b>') + '</li>'; }).join('') + '</ol>' +
-      (peers.length ? '<h3>Trading peers behind the multiple</h3><div class="peers">' + peers.map(function (l) { return '<span class="peer">' + esc(l.name) + ' ' + x2(l.ratio) + '</span>'; }).join('') + '</div>' : '') +
+      (peers.length ? '<h3>Trading peers behind the multiple</h3><div class="peers">' + peers.map(function (l) { return '<span class="peer">' + esc(l.name) + ' ' + x2(Math.min(l.ratio, 10)) + '</span>'; }).join('') + '</div><p class="note">Mcap/TVL of the biggest trading peers in the category, clipped to ×10 as the model clips it.</p>' : '') +
       '<p class="note">Costs are rule-of-thumb gas and exchange fees; the value is this board\'s claim from the snapshot, never make.fun\'s or a forecast.</p>';
     document.getElementById('close').onclick = function () { set({ p: '' }); };
   }
@@ -192,17 +202,17 @@
     var wl = R.rows.filter(function (r) { return r.watchlist; }).length;
     function card(k, v, s, lime) { return '<div class="tc kpi"><div class="in"><div class="k">' + k + '</div><div class="v' + (lime ? ' lime' : '') + '">' + v + '</div><div class="s">' + s + '</div></div></div>'; }
     document.getElementById('kpis').innerHTML =
-      card('Ranked, no token', R.rows.length, wl + '/' + R.watch_size + ' watchlist covered') +
-      card('Top implied value', money(top.implied_value_usd), esc(top.name), 1) +
-      card('Implied pools', money(pool), Math.round(R.pool_share * 100) + '% of every implied value') +
-      card('Calibration', x2(R.calib._global.multiple), R.calib._global.n + ' trading tokens, mcap/TVL');
-    document.getElementById('lede').innerHTML = 'Every protocol in the ' + esc(R.as_of) + ' DefiLlama snapshot that <b>records no token</b> and is not a product of one that does, scored from its own TVL, 7-day growth and months without a token. Tokens that already trade (' +
-      R.live.length + ') sit in their own tab and set the multiples.';
+      card('Ranked', R.rows.length, wl + '/' + R.watch_size + ' watchlist covered') +
+      card('Top value', money(top.implied_value_usd), esc(top.name), 1) +
+      card('Pools', money(pool), Math.round(R.pool_share * 100) + '% of each value') +
+      card('Calibration', x2(R.calib._global.multiple), R.calib._global.n + ' tokens, mcap/TVL');
+    document.getElementById('lede').innerHTML = 'Every protocol in the ' + esc(R.as_of) + ' DefiLlama snapshot that <b>records no token</b>, scored from its TVL, 7-day growth and months without one. The ' + R.live.length + ' whose token already trades are kept apart and set the multiples.';
     document.getElementById('isl-meta').innerHTML = '<span class="sep"></span> snapshot ' + esc(R.as_of) + '<span class="sep"></span>' + snap.protocols.length + ' protocols<span class="sep"></span>' + R.rows.length + ' ranked';
   }
 
   function render() {
-    document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === st.tab ? 'true' : 'false'); });
+    var names = { board: 'Pre-token board ' + R.rows.length, live: 'Token trades ' + R.live.length, model: 'Value model' };
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.textContent = names[b.dataset.tab]; b.setAttribute('aria-selected', b.dataset.tab === st.tab ? 'true' : 'false'); });
     var on = document.querySelector('#tabs button[aria-selected="true"]'), pill = document.getElementById('tab-pill');
     if (on) { pill.style.width = on.offsetWidth + 'px'; pill.style.transform = 'translateX(' + on.offsetLeft + 'px)'; }
     var view = document.getElementById('view');

@@ -14,7 +14,7 @@ The value model is one file, `dashboard/app-model.js`. `main.ts` and the page bo
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input path/to/snapshot.json
 ```
 
-Fonts: Geist and Geist Mono (Google Fonts, SIL OFL 1.1), self-hosted in `dashboard/` so the page needs no network.
+Fonts: Geist and Geist Mono (Google Fonts, SIL OFL 1.1), self-hosted in `dashboard/` so the page needs no network (licence in `LICENSES/`).
 
 Then open `out/dashboard/index.html`. Node 22.18 or later, standard library only, no network.
 

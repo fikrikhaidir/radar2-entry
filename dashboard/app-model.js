@@ -149,8 +149,8 @@
     var others = p.chains.length > 1 ? ' (the cheapest of its ' + p.chains.length + ' chains)' : '';
     var steps = [
       'Fund: move ' + money(deposit) + ' USDC to ' + ch.name + others + '. ' +
-        (ch.direct ? 'Withdraw from an exchange straight to ' + ch.name + ': about ' + money(ch.fund) + ', 10 min.'
-          : 'No exchange withdraws there: withdraw to Ethereum and bridge, about ' + money(ch.fund) + ' in fees, 20-30 min.'),
+        (ch.direct ? 'Withdraw from an exchange that supports ' + ch.name + ' withdrawals, about ' + money(ch.fund) + ', 10 min; if yours does not, withdraw to Ethereum and bridge instead.'
+          : 'Few exchanges serve ' + ch.name + ': withdraw to Ethereum and bridge, about ' + money(ch.fund) + ' in fees, 20-30 min.'),
       'Use it on ' + p.name + ': ' + play[0].charAt(0).toLowerCase() + play[0].slice(1) + ', with the ' + money(deposit) +
         '. ' + play[1] + ' transactions at about ' +
         money(ch.gas) + ' each = ' + money(gasIn) + ' gas, about ' + play[2] + ' min.',
